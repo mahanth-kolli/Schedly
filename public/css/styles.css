@@ -978,7 +978,6 @@ input, textarea, select { transition: border-color .16s ease, box-shadow .16s ea
 @media (prefers-reduced-motion: reduce) {
   .sidebar { transition: none !important; }
 }
-<<<<<<< HEAD
 
 
 .data-sync-warning {
@@ -994,5 +993,3 @@ input, textarea, select { transition: border-color .16s ease, box-shadow .16s ea
 @media (max-width: 760px) {
   .data-sync-warning { margin: 8px 12px 0; }
 }
-=======
->>>>>>> f3a9298b642c17349f807cc6897d231b1688c1b1

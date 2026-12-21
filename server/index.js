@@ -54,11 +54,8 @@ const VISION_MODEL = /^(meta-llama\/llama-4-scout-17b-16e-instruct|qwen\/qwen3\.
 const BANK_PREFIX = process.env.HINDSIGHT_BANK_PREFIX || 'schedly';
 const FEEDBACK_FILE = path.join(__dirname, '..', 'data', 'feedback.jsonl');
 const MAX_UPLOAD = Number(process.env.MAX_UPLOAD_MB || 100) * 1024 * 1024;
-<<<<<<< HEAD
 const SUPABASE_URL = String(process.env.SUPABASE_URL || '').replace(/\/+$/, '');
 const SUPABASE_PUBLIC_KEY = process.env.SUPABASE_ANON_KEY || process.env.SUPABASE_PUBLISHABLE_KEY || '';
-=======
->>>>>>> f3a9298b642c17349f807cc6897d231b1688c1b1
 
 const groq = process.env.GROQ_API_KEY ? new Groq({ apiKey: process.env.GROQ_API_KEY }) : null;
 const geminiKey = process.env.GEMINI_API_KEY || '';
@@ -68,7 +65,6 @@ const hindsightBase = String(process.env.HINDSIGHT_BASE_URL || '').replace(/\/+$
 const hindsightKey = process.env.HINDSIGHT_API_KEY || '';
 const hindsightConfigured = Boolean(hindsightBase);
 const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: MAX_UPLOAD } });
-<<<<<<< HEAD
 const aiRateBuckets = new Map();
 function aiRateLimit(req, res, next) {
   const key = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || 'unknown').split(',')[0].trim();
@@ -190,16 +186,6 @@ app.put('/api/workspace-data', requireAuth, async (req, res) => {
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 export const bankId = (contactId, userId = 'demo') => `${BANK_PREFIX}-${String(userId).replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 48)}-${String(contactId).replace(/[^a-zA-Z0-9_-]/g, '')}`;
-=======
-
-const app = express();
-app.use(express.json({ limit: '2mb' }));
-app.use(express.static(path.join(__dirname, '..', 'public')));
-app.get('/api/session-info', (_req, res) => { res.set('Cache-Control', 'no-store'); res.json({ bootId: SERVER_BOOT_ID }); });
-
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-export const bankId = (contactId) => `${BANK_PREFIX}-${String(contactId).replace(/[^a-zA-Z0-9_-]/g, '')}`;
->>>>>>> f3a9298b642c17349f807cc6897d231b1688c1b1
 const ensured = new Set();
 
 function hsHeaders(extra = {}) {
@@ -217,14 +203,9 @@ async function hsFetch(pathname, options = {}) {
   if (!res.ok) throw new Error(`Hindsight ${res.status}: ${data.detail?.[0]?.msg || data.detail || data.error || text || 'request failed'}`);
   return data;
 }
-<<<<<<< HEAD
 async function ensureBank(contact, userId) {
   if (!userId) throw new Error('Authenticated user is required for persistent contact memory.');
   const id = bankId(contact.id, userId);
-=======
-async function ensureBank(contact) {
-  const id = bankId(contact.id);
->>>>>>> f3a9298b642c17349f807cc6897d231b1688c1b1
   if (ensured.has(id)) return id;
   await hsFetch(`/v1/default/banks/${encodeURIComponent(id)}`, {
     method: 'PUT',
@@ -236,26 +217,16 @@ async function ensureBank(contact) {
   ensured.add(id);
   return id;
 }
-<<<<<<< HEAD
 async function recall(contact, query, userId) {
   const id = await ensureBank(contact, userId);
-=======
-async function recall(contact, query) {
-  const id = await ensureBank(contact);
->>>>>>> f3a9298b642c17349f807cc6897d231b1688c1b1
   const res = await hsFetch(`/v1/default/banks/${encodeURIComponent(id)}/memories/recall`, {
     method: 'POST',
     body: JSON.stringify({ query, budget: 'mid', max_tokens: 4096 }),
   });
   return (res.results || []).map((r) => r.text).filter(Boolean);
 }
-<<<<<<< HEAD
 async function retain(contact, content, options = {}, userId) {
   const id = await ensureBank(contact, userId);
-=======
-async function retain(contact, content, options = {}) {
-  const id = await ensureBank(contact);
->>>>>>> f3a9298b642c17349f807cc6897d231b1688c1b1
   const item = { content: String(content) };
   if (options.context) item.context = options.context;
   if (options.timestamp) item.timestamp = new Date(options.timestamp).toISOString();
@@ -420,7 +391,6 @@ app.get('/api/health', (req, res) => {
 
 /* Contact profile/history synchronization. The browser remains the source of truth;
    this route mirrors it into Hindsight so AI can recall it after reloads. */
-<<<<<<< HEAD
 app.post('/api/contact-sync', optionalAuth, async (req, res) => {
   if (!groq && !hindsightConfigured) return res.json({ ok: true, memorySaved: false });
   const { contact, history = [], meetings = [], tasks = [] } = req.body || {};
@@ -430,17 +400,6 @@ app.post('/api/contact-sync', optionalAuth, async (req, res) => {
     await ensureBank(contact, req.user?.id);
     const context = localContext(contact, history, meetings, tasks).join('\n');
     await retain(contact, context, { context: 'contact profile and synced local history' }, req.user?.id);
-=======
-app.post('/api/contact-sync', async (req, res) => {
-  if (!groq && !hindsightConfigured) return res.json({ ok: true, memorySaved: false });
-  const { contact, history = [], meetings = [], tasks = [] } = req.body || {};
-  if (!contact?.id || !contact?.name) return fail(res, 400, 'contact is required');
-  if (!hindsightConfigured) return res.json({ ok: true, memorySaved: false, warning: 'Hindsight is not configured.' });
-  try {
-    await ensureBank(contact);
-    const context = localContext(contact, history, meetings, tasks).join('\n');
-    await retain(contact, context, { context: 'contact profile and synced local history' });
->>>>>>> f3a9298b642c17349f807cc6897d231b1688c1b1
     return res.json({ ok: true, memorySaved: true });
   } catch (e) {
     console.error('[contact-sync]', e);
@@ -451,26 +410,16 @@ app.post('/api/contact-sync', async (req, res) => {
 /* Ask about a contact. Hindsight is preferred, but the complete browser-supplied
    contact history is also grounded into the prompt so a temporary memory outage
    never turns into the old "couldn't reach memory" dead end. */
-<<<<<<< HEAD
 app.post('/api/ask', aiRateLimit, optionalAuth, async (req, res) => {
-=======
-app.post('/api/ask', async (req, res) => {
->>>>>>> f3a9298b642c17349f807cc6897d231b1688c1b1
   const { contact, question, history = [], meetings = [], tasks = [] } = req.body || {};
   if (!contact?.id || !question) return fail(res, 400, 'contact and question are required');
   if (!groq) return fail(res, 503, 'GROQ_API_KEY is not configured. Add it to .env and restart the server.');
   try {
     let mem = [];
     let memorySource = 'local contact history';
-<<<<<<< HEAD
     if (hindsightConfigured && req.user?.id) {
       try {
         mem = await recall(contact, `Everything about ${contact.name}: previous meetings, discussion points, commitments, deadlines, preferences, unresolved issues. Question: ${question}`, req.user?.id);
-=======
-    if (hindsightConfigured) {
-      try {
-        mem = await recall(contact, `Everything about ${contact.name}: previous meetings, discussion points, commitments, deadlines, preferences, unresolved issues. Question: ${question}`);
->>>>>>> f3a9298b642c17349f807cc6897d231b1688c1b1
         if (mem.length) memorySource = 'Hindsight + local contact history';
       } catch (e) {
         console.error('[ask:hindsight]', e.message);
@@ -490,23 +439,14 @@ app.post('/api/ask', async (req, res) => {
 });
 
 /* Meeting brief with both Hindsight recall and local history grounding. */
-<<<<<<< HEAD
 app.post('/api/brief', aiRateLimit, optionalAuth, async (req, res) => {
-=======
-app.post('/api/brief', async (req, res) => {
->>>>>>> f3a9298b642c17349f807cc6897d231b1688c1b1
   const { contact, meeting, history = [], meetings = [], openTasks = [] } = req.body || {};
   if (!contact?.id || !meeting) return fail(res, 400, 'contact and meeting are required');
   if (!groq) return fail(res, 503, 'GROQ_API_KEY is not configured. Add it to .env and restart the server.');
   try {
     let mem = [];
-<<<<<<< HEAD
     if (hindsightConfigured && req.user?.id) {
       try { mem = await recall(contact, `Everything about ${contact.name}: past meetings, what was discussed, promises made by either side, unresolved issues, preferences. Upcoming agenda: ${meeting.agenda}`, req.user?.id); }
-=======
-    if (hindsightConfigured) {
-      try { mem = await recall(contact, `Everything about ${contact.name}: past meetings, what was discussed, promises made by either side, unresolved issues, preferences. Upcoming agenda: ${meeting.agenda}`); }
->>>>>>> f3a9298b642c17349f807cc6897d231b1688c1b1
       catch (e) { console.error('[brief:hindsight]', e.message); }
     }
     const context = [...mem, ...localContext(contact, history, meetings, openTasks)];
@@ -527,11 +467,7 @@ app.post('/api/brief', async (req, res) => {
 
 /* Cross-meeting intelligence suite: relationship insights, risks, follow-up draft,
    next-meeting preparation, and a lightweight entity/commitment graph. */
-<<<<<<< HEAD
 app.post('/api/intelligence', aiRateLimit, optionalAuth, async (req, res) => {
-=======
-app.post('/api/intelligence', async (req, res) => {
->>>>>>> f3a9298b642c17349f807cc6897d231b1688c1b1
   const { contact, history = [], meetings = [], tasks = [] } = req.body || {};
   if (!contact?.id) return fail(res, 400, 'A contact is required.');
   try {
@@ -556,11 +492,7 @@ app.post('/api/intelligence', async (req, res) => {
 
 /* Meeting-note extraction. Memory persistence is best-effort so a Hindsight outage
    cannot discard the extracted meeting notes or commitments. */
-<<<<<<< HEAD
 app.post('/api/extract', aiRateLimit, optionalAuth, async (req, res) => {
-=======
-app.post('/api/extract', async (req, res) => {
->>>>>>> f3a9298b642c17349f807cc6897d231b1688c1b1
   const { contact, meeting, notes, source = 'notes', consent } = req.body || {};
   if (!contact?.id || !String(contact?.name || '').trim() || !meeting?.id) return fail(res, 400, 'A contact and meeting are required.');
   if (typeof notes !== 'string' || !notes.trim()) return fail(res, 400, 'Add notes or a transcript before extracting.');
@@ -686,11 +618,7 @@ app.post('/api/live/analyze-screen', upload.single('frame'), async (req, res) =>
   }
 });
 
-<<<<<<< HEAD
 app.post('/api/live/analyze', aiRateLimit, optionalAuth, async (req, res) => {
-=======
-app.post('/api/live/analyze', async (req, res) => {
->>>>>>> f3a9298b642c17349f807cc6897d231b1688c1b1
   const { delta, context = {} } = req.body || {};
   if (!String(delta || '').trim()) return fail(res, 400, 'A transcript segment is required.');
   if (!groq) return fail(res, 503, 'GROQ_API_KEY is not configured. Add it to .env and restart the server.');

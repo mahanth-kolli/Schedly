@@ -317,8 +317,6 @@ The browser config may contain only the Supabase project URL and publishable/ano
 
 
 See [LAUNCH_CHECKLIST.md](LAUNCH_CHECKLIST.md) for the production readiness audit, Supabase email/Google setup, deployment steps and security go-live checklist.
-<<<<<<< HEAD
-
 
 ## Supabase production integration (December 2026)
 
@@ -340,5 +338,3 @@ Push the changed files to the GitHub `main` branch. Render should redeploy autom
 
 ### Scope and limitations
 This update adds authenticated snapshot persistence and user-scoped Hindsight bank IDs. The existing normalized `profiles`, `contacts`, `meetings`, `meeting_notes`, `tasks`, and `contact_interactions` tables remain available for a later normalized migration; the current frontend's full state is stored in the RLS-protected JSONB workspace snapshot to preserve its existing object model. Admin/Manager team sharing is not implemented; user data is private per account. Do not grant admin role until an operator identity has been verified.
-=======
->>>>>>> f3a9298b642c17349f807cc6897d231b1688c1b1

@@ -6,7 +6,6 @@
   const D = window.SCHEDLY_DATA;
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   let live = false;
-<<<<<<< HEAD
   const AUTH_STORE = 'schedly-auth-session-v1';
   let saveTimer = null;
   let pendingSnapshot = null;
@@ -41,19 +40,13 @@
     }
     return response;
   }
-=======
->>>>>>> f3a9298b642c17349f807cc6897d231b1688c1b1
 
   async function post(path, body) {
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 120000);
     let res;
     try {
-<<<<<<< HEAD
       res = await authFetch(CFG.apiBase + path, {
-=======
-      res = await fetch(CFG.apiBase + path, {
->>>>>>> f3a9298b642c17349f807cc6897d231b1688c1b1
         method: 'POST',
         cache: 'no-store',
         headers: { 'Content-Type': 'application/json' },
@@ -75,11 +68,7 @@
   }
 
   async function postFile(path, formData) {
-<<<<<<< HEAD
     const res = await authFetch(CFG.apiBase + path, { method: 'POST', body: formData });
-=======
-    const res = await fetch(CFG.apiBase + path, { method: 'POST', body: formData });
->>>>>>> f3a9298b642c17349f807cc6897d231b1688c1b1
     const raw = await res.text();
     let data = {};
     try { data = raw ? JSON.parse(raw) : {}; } catch (_) { data = {}; }
@@ -253,7 +242,6 @@
     async sendFeedback(payload) { return post('/api/feedback', payload); },
   };
 
-<<<<<<< HEAD
   async function loadWorkspaceData() {
     const session = currentSession();
     if (!session?.access_token) throw new Error('Your Supabase session is missing. Please sign in again.');
@@ -294,8 +282,6 @@
     return saveInFlight;
   }
 
-=======
->>>>>>> f3a9298b642c17349f807cc6897d231b1688c1b1
   function pick(c) {
     return {
       id: c.id, name: c.name, co: c.co, role: c.role, email: c.email,
@@ -304,11 +290,8 @@
   }
 
   window.SchedlyAPI = {
-<<<<<<< HEAD
     loadWorkspaceData,
     saveWorkspaceData,
-=======
->>>>>>> f3a9298b642c17349f807cc6897d231b1688c1b1
     async init() {
       if (CFG.mode === 'mock') { live = false; return 'mock'; }
       try {
