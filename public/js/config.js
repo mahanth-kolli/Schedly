@@ -8,6 +8,11 @@ window.SCHEDLY_CONFIG = {
   mode: 'auto',
   apiBase: '',            // '' = same origin as the page. e.g. 'http://localhost:3000' if hosted elsewhere
   userName: 'there',      // used in the greeting
+<<<<<<< HEAD
   supabaseUrl: 'https://shycftlwwhytkucynnby.supabase.co',
   supabaseAnonKey: 'sb_publishable_AlyJ_UfVeHb7axyQWegbwg_jqjLHWcZ'
+=======
+  supabaseUrl: '',        // e.g. https://YOUR_PROJECT.supabase.co (public project URL only)
+  supabaseAnonKey: '',    // Supabase publishable/anon key; never put service_role keys in the browser
+>>>>>>> f3a9298b642c17349f807cc6897d231b1688c1b1
 };

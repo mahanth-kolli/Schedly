@@ -54,6 +54,7 @@ Sidebar / launch readiness follow-up:
 - Fixed cache-busting URLs in index.html (previous app.js URL had duplicate ?v query).
 - Added Open Graph title/description and Twitter summary card metadata; production deployment must add canonical URL and preview image.
 - Reviewed launch architecture: Supabase Auth calls are client-side; app data remains sessionStorage; Express API endpoints do not currently verify Supabase bearer tokens or enforce user ownership. Not production-ready for private multi-user records until database/RLS/API authorization are implemented.
+<<<<<<< HEAD
 
 Supabase integration:
 - Added verified Supabase JWT authentication for workspace data endpoints.
@@ -64,3 +65,5 @@ Supabase integration:
 - Added baseline security headers and in-memory rate limiting for AI/upload endpoints.
 - Added supplemental SQL migration for workspace_snapshots.
 - Added data sync error banner.
+=======
+>>>>>>> f3a9298b642c17349f807cc6897d231b1688c1b1

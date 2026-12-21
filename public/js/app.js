@@ -9,7 +9,11 @@
 
   const S = {
     mode: 'mock', view: 'dash', mid: null, cid: null, scopeCid: null,
+<<<<<<< HEAD
     authenticated: false, demoMode: false, authMode: 'login', authError: '', authMessage: '', authLoading: false, authUser: null, dataSyncError: '',
+=======
+    authenticated: false, demoMode: false, authMode: 'login', authError: '', authMessage: '', authLoading: false, authUser: null,
+>>>>>>> f3a9298b642c17349f807cc6897d231b1688c1b1
     contacts: [], meetings: [], tasks: [], briefs: {}, briefAt: {}, briefLoading: false, briefErr: '',
     speaking: false, intelligence: null, intelligenceLoading: false, intelligenceError: '', chat: {}, chatText: '', asking: false, contactSearch: '', sidebarHidden: false, mobileMenuOpen: false, contactTab: 'Overview', prepTab: 'brief', taskView: 'list', calendarMonth: new Date(new Date().getFullYear(), new Date().getMonth(), 1), extractStep: 1, extractOptions: { summary: true, discussion: true, commitments: true, decisions: true, questions: true },
     filter: 'All', showArchive: false, addOpen: false, addErr: '', add: { t: '', who: 'You', cid: '', due: '', priority: '' },
@@ -37,6 +41,7 @@
   }
 
   function persist() {
+<<<<<<< HEAD
     const snapshot = { contacts: S.contacts, meetings: S.meetings, tasks: S.tasks };
     if (S.authenticated && !S.demoMode) {
       // Registered users persist only to Supabase; never copy their records to browser storage.
@@ -45,6 +50,13 @@
       return;
     }
     try { sessionStorage.setItem(STORE, JSON.stringify(snapshot)); } catch (_) {}
+=======
+    try {
+      sessionStorage.setItem(STORE, JSON.stringify({
+        contacts: S.contacts, meetings: S.meetings, tasks: S.tasks,
+      }));
+    } catch (_) {}
+>>>>>>> f3a9298b642c17349f807cc6897d231b1688c1b1
   }
 
   /* ---------------- helpers ---------------- */
@@ -192,6 +204,7 @@
     if (!response.ok) throw new Error(data.msg || data.message || data.error_description || data.error || 'Authentication failed. Please try again.');
     return data;
   }
+<<<<<<< HEAD
   async function activateUser(user, session) {
     S.authUser = user || null; S.demoMode = false; S.authenticated = true; S.authError = ''; S.authMessage = '';
     STORE = `schedly-user-data-v2:${user?.id || 'signed-in'}`;
@@ -214,6 +227,16 @@
   }
   function activateDemo() {
     S.authUser = null; S.demoMode = true; S.authenticated = true; S.authError = ''; S.authMessage = ''; S.dataSyncError = '';
+=======
+  function activateUser(user, session) {
+    S.authUser = user || null; S.demoMode = false; S.authenticated = true; S.authError = ''; S.authMessage = '';
+    STORE = `schedly-user-data-v2:${user?.id || 'signed-in'}`;
+    if (session) sessionStorage.setItem(AUTH_STORE, JSON.stringify(session));
+    loadData(); render();
+  }
+  function activateDemo() {
+    S.authUser = null; S.demoMode = true; S.authenticated = true; S.authError = ''; S.authMessage = '';
+>>>>>>> f3a9298b642c17349f807cc6897d231b1688c1b1
     STORE = 'schedly-user-data-v2'; loadData(); render();
   }
   async function submitAuth(form) {
@@ -235,17 +258,28 @@
         S.authMessage = 'If an account exists for this email, a password reset link will be sent.';
       } else if (S.authMode === 'signup') {
         const data = await authRequest('signup', { email, password, data: { full_name: String(fd.get('fullName') || '').trim() } });
+<<<<<<< HEAD
         if (data.access_token && data.user) await activateUser(data.user, data); else S.authMessage = 'Account created. Check your email to confirm your address, then sign in.';
       } else {
         const data = await authRequest('token?grant_type=password', { email, password });
         await activateUser(data.user, data);
+=======
+        if (data.access_token && data.user) activateUser(data.user, data); else S.authMessage = 'Account created. Check your email to confirm your address, then sign in.';
+      } else {
+        const data = await authRequest('token?grant_type=password', { email, password });
+        activateUser(data.user, data);
+>>>>>>> f3a9298b642c17349f807cc6897d231b1688c1b1
       }
     } catch (err) { S.authError = err.message || 'Something went wrong.'; }
     S.authLoading = false; if (!S.authenticated) render();
   }
   function logout() {
     if (!S.demoMode) { try { const session = JSON.parse(sessionStorage.getItem(AUTH_STORE) || 'null'); if (session?.access_token && supabaseReady()) fetch(`${authConfig().supabaseUrl.replace(/\/$/, '')}/auth/v1/logout`, { method: 'POST', headers: { apikey: authConfig().supabaseAnonKey, Authorization: `Bearer ${session.access_token}` } }).catch(() => {}); } catch (_) {} }
+<<<<<<< HEAD
     sessionStorage.removeItem(AUTH_STORE); S.dataSyncError = ''; S.authenticated = false; S.demoMode = false; S.authUser = null; S.authMode = 'login'; STORE = 'schedly-user-data-v2'; render();
+=======
+    sessionStorage.removeItem(AUTH_STORE); S.authenticated = false; S.demoMode = false; S.authUser = null; S.authMode = 'login'; STORE = 'schedly-user-data-v2'; render();
+>>>>>>> f3a9298b642c17349f807cc6897d231b1688c1b1
   }
 
   /* ---------------- render ---------------- */
@@ -256,7 +290,11 @@
     if (!S.cid && S.contacts.length) S.cid = S.contacts[0].id;
     if (S.add.cid && !contactById(S.add.cid)) S.add.cid = S.contacts[0]?.id || '';
     const views = { dash, contacts, prep, tracker, assistant, notes };
+<<<<<<< HEAD
     root.innerHTML = header() + `${S.dataSyncError ? `<div class="data-sync-warning" role="alert">Database sync issue: ${esc(S.dataSyncError)}</div>` : ''}<main class="main" id="main">${views[S.view]({ ms, tasks, alerts })}</main><footer class="workspace-footer"><span>♧ &nbsp; Workspace tools</span><i></i><span>✦ &nbsp; Smart meeting memory</span><i></i><span>✓ &nbsp; Follow-ups that stay on track</span><span class="footer-tagline">Built for better conversations.</span></footer></div>` + voiceBar() + feedback();
+=======
+    root.innerHTML = header() + `<main class="main" id="main">${views[S.view]({ ms, tasks, alerts })}</main><footer class="workspace-footer"><span>♧ &nbsp; Workspace tools</span><i></i><span>✦ &nbsp; Smart meeting memory</span><i></i><span>✓ &nbsp; Follow-ups that stay on track</span><span class="footer-tagline">Built for better conversations.</span></footer></div>` + voiceBar() + feedback();
+>>>>>>> f3a9298b642c17349f807cc6897d231b1688c1b1
     const box = root.querySelector('.msgs'); if (box) box.scrollTop = box.scrollHeight;
     if (focusBind) { const focusEl = root.querySelector(`[data-bind=\"${focusBind}\"]`); if (focusEl) { focusEl.focus(); const end = focusEl.value?.length || 0; try { focusEl.setSelectionRange(end, end); } catch (_) {} } }
   }
@@ -1038,11 +1076,14 @@
     if (e.key === 'Escape' && S.mobileMenuOpen) { S.mobileMenuOpen = false; render(); }
   });
 
+<<<<<<< HEAD
   window.addEventListener('schedly:data-error', (event) => {
     S.dataSyncError = event.detail?.message || 'Could not save to Supabase.';
     if (S.authenticated && !S.demoMode) render();
   });
 
+=======
+>>>>>>> f3a9298b642c17349f807cc6897d231b1688c1b1
   root.addEventListener('click', (e) => {
     const el = e.target.closest('[data-action]'); if (!el || el.disabled) return;
     const a = el.dataset.action, id = el.dataset.id;
@@ -1223,10 +1264,17 @@
         const c = authConfig();
         const oauthSession = { access_token: hashToken, refresh_token: hashParams.get('refresh_token'), expires_in: Number(hashParams.get('expires_in') || 3600), token_type: hashParams.get('token_type') || 'bearer' };
         const r = await fetch(`${c.supabaseUrl.replace(/\/$/, '')}/auth/v1/user`, { headers: { apikey: c.supabaseAnonKey, Authorization: `Bearer ${hashToken}` } });
+<<<<<<< HEAD
         if (r.ok) { const user = await r.json(); history.replaceState(null, '', location.pathname); await activateUser(user, oauthSession); }
       }
       const session = JSON.parse(sessionStorage.getItem(AUTH_STORE) || 'null');
       if (!S.authenticated && session?.access_token && supabaseReady()) { const c = authConfig(); const r = await fetch(`${c.supabaseUrl.replace(/\/$/, '')}/auth/v1/user`, { headers: { apikey: c.supabaseAnonKey, Authorization: `Bearer ${session.access_token}` } }); if (r.ok) { const user = await r.json(); await activateUser(user, session); } else sessionStorage.removeItem(AUTH_STORE); }
+=======
+        if (r.ok) { const user = await r.json(); history.replaceState(null, '', location.pathname); activateUser(user, oauthSession); }
+      }
+      const session = JSON.parse(sessionStorage.getItem(AUTH_STORE) || 'null');
+      if (!S.authenticated && session?.access_token && supabaseReady()) { const c = authConfig(); const r = await fetch(`${c.supabaseUrl.replace(/\/$/, '')}/auth/v1/user`, { headers: { apikey: c.supabaseAnonKey, Authorization: `Bearer ${session.access_token}` } }); if (r.ok) { const user = await r.json(); activateUser(user, session); } else sessionStorage.removeItem(AUTH_STORE); }
+>>>>>>> f3a9298b642c17349f807cc6897d231b1688c1b1
     } catch (_) {}
     render();
     API.init().then((mode) => { S.mode = mode; if (S.authenticated) { render(); if (mode === 'live') { const n = nextMeeting(meetingsView()); if (n) ensureBrief(n.id); } } });
