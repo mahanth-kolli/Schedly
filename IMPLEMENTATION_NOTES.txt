@@ -1,0 +1,56 @@
+Meeting Notes extraction reliability patch.
+- AI readiness checks the /api/health JSON capability instead of only HTTP status.
+- Client and server validate extraction inputs and response shape.
+- Extraction errors returned to the browser no longer expose raw provider error strings.
+- Health reports document, MP4, live audio and screen-analysis capability flags.
+- Supabase Auth UI exists, but backend authorization/RBAC and database-backed cross-device persistence are not implemented in this build.
+- No .env file or credentials included.
+
+Additional fixes:
+- Manual Task Tracker save now uses an explicit delegated action and common validation/persistence handler.
+- Groq screen-analysis max_tokens reduced from 1200 to 800 to fit the 1000 output-token-per-minute tier shown in the user's screenshot.
+- Meeting Notes successful analysis message now clearly instructs the user to review and save the extraction to contact memory and create tasks.
+
+Follow-up fixes:
+- Corrected double-escaped YYYY-MM-DD regex which rejected valid due dates.
+- Switched date min comparison to local calendar date.
+- Extract & Review is now an explicit click action; corrected notes label markup.
+- AI extraction is review-only; Hindsight contact memory sync happens after user approval/save.
+
+December follow-up:
+- Meeting Prep now creates meetings in an inline same-tab form and remains on Meeting Prep after saving.
+- Notes selects an available meeting automatically; with no meetings it opens the meeting-details form.
+- Task date parser accepts ISO and DD-MM-YYYY and stores normalized ISO.
+- Document/transcription API validates that parsed text is non-empty.
+
+Meeting Notes reliability follow-up:
+- Removed duplicate click+submit extraction invocation; form submit is the single action path.
+- Added extraction-in-progress guard.
+- Reduced Groq extraction max output tokens to 800.
+- Surface bounded provider errors (including rate-limit status) in the UI; redact key-like strings.
+- Added no-store API requests and cache-busted frontend script URLs.
+
+Critical correction: restored the missing `extract` case in the delegated form submit listener. Added defensive form-submit error reporting and bumped frontend cache version.
+
+December 17 follow-up based on screen recording:
+- Changed Extract & Review from form-submit-only to an explicit delegated click action.
+- Added the corresponding `case 'extract': extract(); break;` to the click handler.
+- Kept the submit handler route as a separate fallback, but the button no longer submits the form.
+- Status message now explicitly shows that AI analysis has started.
+- User confirmation remains required before saving extracted information.
+
+Responsive UI follow-up:
+- Reworked mobile bottom sidebar navigation to six equal grid columns with safe-area-aware spacing.
+- Kept Pending and Overdue commitment metrics side by side.
+- Humanized object/JSON AI entries in Changes & risks.
+- Stacked Important discussion points and Interaction history as full-width sections on all screen sizes.
+- Cache-busted CSS and app.js.
+
+Sidebar / launch readiness follow-up:
+- Desktop sidebar remains persistent and vertically navigable.
+- Mobile now uses a left-side off-canvas drawer, opened by the header menu; it closes on selection, backdrop click, or Escape.
+- Schedly logo/wordmark now appears in the mobile header.
+- Removed bottom-docked navigation on mobile.
+- Fixed cache-busting URLs in index.html (previous app.js URL had duplicate ?v query).
+- Added Open Graph title/description and Twitter summary card metadata; production deployment must add canonical URL and preview image.
+- Reviewed launch architecture: Supabase Auth calls are client-side; app data remains sessionStorage; Express API endpoints do not currently verify Supabase bearer tokens or enforce user ownership. Not production-ready for private multi-user records until database/RLS/API authorization are implemented.
